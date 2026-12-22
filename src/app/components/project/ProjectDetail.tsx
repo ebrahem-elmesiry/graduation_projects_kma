@@ -423,18 +423,18 @@ export function ProjectDetail({
                     <DialogContent
                       dir="rtl"
                       aria-describedby={undefined}
-                      className="justify-items-center gap-3 bg-white p-3 pt-16 sm:max-w-[calc(100%-3rem)] [&>button]:grid [&>button]:size-11 [&>button]:cursor-pointer [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-slate-950 [&>button]:text-white [&>button]:opacity-100 [&>button_svg]:size-6"
+                      className="max-h-[calc(100dvh-0.5rem)] max-w-full justify-items-center gap-2 overflow-y-auto bg-white px-1 pb-3 pt-2 sm:max-w-[calc(100%-3rem)] sm:gap-3 sm:px-3 sm:pt-16 [&>button]:grid [&>button]:size-9 [&>button]:cursor-pointer [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-slate-950 [&>button]:text-white [&>button]:opacity-100 max-sm:[&>button]:top-2.5 sm:[&>button]:size-10 [&>button_svg]:size-[18px]! sm:[&>button_svg]:size-6!"
                     >
                       {activeImage && (
                         <>
-                          <div className="flex w-full items-center gap-2 sm:gap-4">
+                          <div className="relative flex w-full items-center justify-center sm:gap-4">
                             {imageCount > 1 && (
                               <button
                                 type="button"
                                 aria-label="الصورة السابقة"
                                 disabled={activeImageIndex === 0}
                                 onClick={() => moveGallery(-1)}
-                                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35"
+                                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900/80 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35 max-sm:absolute max-sm:right-1 max-sm:top-1/2 max-sm:z-10 max-sm:-translate-y-1/2 sm:size-10 sm:bg-slate-900"
                               >
                                 <ChevronRight size={22} aria-hidden="true" />
                               </button>
@@ -443,7 +443,7 @@ export function ProjectDetail({
                               <img
                                 src={activeImage.src}
                                 alt={activeImage.alt}
-                                className="block h-auto max-h-[calc(100dvh-10rem)] w-auto max-w-full object-contain"
+                                className="block h-auto max-h-[calc(100dvh-6rem)] w-full max-w-full object-contain sm:max-h-[calc(100dvh-10rem)] sm:w-auto"
                               />
                             </div>
                             {imageCount > 1 && (
@@ -452,7 +452,7 @@ export function ProjectDetail({
                                 aria-label="الصورة التالية"
                                 disabled={activeImageIndex === imageCount - 1}
                                 onClick={() => moveGallery(1)}
-                                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35"
+                                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900/80 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35 max-sm:absolute max-sm:left-1 max-sm:top-1/2 max-sm:z-10 max-sm:-translate-y-1/2 sm:size-10 sm:bg-slate-900"
                               >
                                 <ChevronLeft size={22} aria-hidden="true" />
                               </button>
@@ -460,7 +460,7 @@ export function ProjectDetail({
                           </div>
                           <DialogTitle
                             aria-live="polite"
-                            className="text-center text-base font-bold text-slate-950"
+                            className="text-center text-base font-bold text-slate-950 max-sm:order-first max-sm:grid max-sm:min-h-10 max-sm:w-full max-sm:place-items-center max-sm:px-12"
                           >
                             {activeImage.caption}
                           </DialogTitle>

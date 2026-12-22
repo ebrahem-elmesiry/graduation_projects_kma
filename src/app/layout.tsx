@@ -52,7 +52,10 @@ export default function RootLayout({
       dir="rtl"
       suppressHydrationWarning
     >
-      <body className="bg-[#f7f9fc] text-[#0f172a] antialiased">
+      <body
+        className="bg-[#f7f9fc] text-[#0f172a] antialiased"
+        suppressHydrationWarning
+      >
         <Providers>
           <Navbar />
           {children}
