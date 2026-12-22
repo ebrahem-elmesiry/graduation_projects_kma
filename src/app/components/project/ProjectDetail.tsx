@@ -213,82 +213,84 @@ export function ProjectDetail({
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.55 }}
-            className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+            className="-mx-5 mt-8 overflow-hidden border-y border-slate-200 bg-white shadow-sm sm:mx-0 sm:rounded-3xl sm:border"
           >
             <div
               ref={videoFrameRef}
-              className="relative aspect-video min-h-64 bg-[#0b1220] sm:min-h-0"
+              className="group/video relative bg-[#0b1220] sm:aspect-video"
               onPointerMove={(event) => {
                 if (event.pointerType === "mouse") revealVideoControls();
               }}
               onPointerDown={revealVideoControls}
             >
-              {project.video.url && showVideo ? (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  poster={project.video.poster}
-                  src={project.video.url}
-                  onPlay={() => {
-                    setIsVideoPaused(false);
-                    revealVideoControls();
-                  }}
-                  onPause={() => setIsVideoPaused(true)}
-                  onEnded={() => setIsVideoPaused(true)}
-                  onDurationChange={(event) => {
-                    const duration = event.currentTarget.duration;
-                    setVideoDuration(Number.isFinite(duration) ? duration : 0);
-                  }}
-                  onTimeUpdate={(event) => setVideoTime(event.currentTarget.currentTime)}
-                  onVolumeChange={(event) => setVideoMuted(event.currentTarget.muted)}
-                  className="absolute inset-0 h-full w-full object-contain"
-                />
-              ) : (
-                <>
-                  <Image
-                    src={project.video.poster}
-                    alt={project.video.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 900px"
-                    className="object-cover"
+              <div className="relative sm:absolute sm:inset-0 group-fullscreen/video:absolute group-fullscreen/video:inset-0">
+                {project.video.url && showVideo ? (
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    poster={project.video.poster}
+                    src={project.video.url}
+                    onPlay={() => {
+                      setIsVideoPaused(false);
+                      revealVideoControls();
+                    }}
+                    onPause={() => setIsVideoPaused(true)}
+                    onEnded={() => setIsVideoPaused(true)}
+                    onDurationChange={(event) => {
+                      const duration = event.currentTarget.duration;
+                      setVideoDuration(Number.isFinite(duration) ? duration : 0);
+                    }}
+                    onTimeUpdate={(event) => setVideoTime(event.currentTarget.currentTime)}
+                    onVolumeChange={(event) => setVideoMuted(event.currentTarget.muted)}
+                    className="block aspect-[auto_16/9] h-auto w-full object-contain sm:h-full group-fullscreen/video:h-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08111d]/90 via-[#08111d]/25 to-[#08111d]/20" />
-                  {project.video.url ? (
-                    <button
-                      type="button"
-                      aria-label={`تشغيل ${project.video.title}`}
-                      onClick={() => setShowVideo(true)}
-                      className="absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
-                    >
-                      <span className="grid size-11 place-items-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur sm:size-16">
-                        <Play size={24} className="ml-0.5 fill-current" aria-hidden="true" />
-                      </span>
-                    </button>
-                  ) : (
-                    <>
-                      <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-[#0b1220]/80 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
-                        الفيديو قيد التجهيز
-                      </span>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="flex flex-col items-center gap-3 text-center">
-                          <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur">
-                            <Play size={26} className="mr-1 fill-white" />
-                          </span>
-                          <span className="rounded-full bg-[#0b1220]/80 px-4 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur">
-                            الفيديو هيتضاف قريبًا
-                          </span>
+                ) : (
+                  <div className="relative aspect-video sm:h-full sm:aspect-auto">
+                    <Image
+                      src={project.video.poster}
+                      alt={project.video.title}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 900px"
+                      className="object-contain"
+                    />
+                    <div className="absolute inset-0 bg-[#08111d]/15 sm:bg-transparent sm:bg-gradient-to-t sm:from-[#08111d]/90 sm:via-[#08111d]/25 sm:to-[#08111d]/20" />
+                    {project.video.url ? (
+                      <button
+                        type="button"
+                        aria-label={`تشغيل ${project.video.title}`}
+                        onClick={() => setShowVideo(true)}
+                        className="absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                      >
+                        <span className="grid size-11 place-items-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur sm:size-16">
+                          <Play size={24} className="ml-0.5 fill-current" aria-hidden="true" />
                         </span>
-                      </div>
-                    </>
-                  )}
-                </>
-              )}
+                      </button>
+                    ) : (
+                      <>
+                        <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-[#0b1220]/80 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                          الفيديو قيد التجهيز
+                        </span>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="flex flex-col items-center gap-3 text-center">
+                            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur">
+                              <Play size={26} className="mr-1 fill-white" />
+                            </span>
+                            <span className="rounded-full bg-[#0b1220]/80 px-4 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur">
+                              الفيديو هيتضاف قريبًا
+                            </span>
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
               {(!showVideo || isVideoPaused) && (
                 <div
-                  className={`pointer-events-none absolute inset-x-0 p-3 text-right sm:p-6 ${
+                  className={`pointer-events-none inset-x-0 p-3 text-right sm:absolute sm:p-6 group-fullscreen/video:absolute ${
                     showVideo
-                      ? "bottom-16 bg-gradient-to-t from-[#08111d]/85 to-transparent"
+                      ? "bottom-20 sm:bg-gradient-to-t sm:from-[#08111d]/85 sm:to-transparent"
                       : "bottom-0"
                   }`}
                 >
@@ -303,7 +305,7 @@ export function ProjectDetail({
               {showVideo && (
                 <div
                   dir="ltr"
-                  className={`absolute inset-x-2 bottom-2 flex items-center gap-1 rounded-2xl border border-white/15 bg-slate-950/85 p-1.5 text-white backdrop-blur transition-opacity has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:inset-x-4 sm:bottom-4 sm:gap-3 ${
+                  className={`inset-x-2 bottom-2 mx-2 flex items-center gap-1 rounded-2xl border border-white/15 bg-slate-950/85 p-1.5 text-white backdrop-blur transition-opacity has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:absolute sm:inset-x-4 sm:bottom-4 sm:mx-0 sm:gap-3 group-fullscreen/video:absolute ${
                     showControls || isVideoPaused
                       ? "opacity-100"
                       : "pointer-events-none opacity-0"
