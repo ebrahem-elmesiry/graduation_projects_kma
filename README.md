@@ -1,28 +1,67 @@
-# My Portfolio
+# معرض مشاريع التخرج
 
-Frontend developer portfolio built with Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, and shadcn/ui, with motion animations and a dark theme.
+موقع عربي لعرض مشاريع تخرج منفّذة، بالصور وفيديوهات الاستخدام. لكل مشروع صفحة بتوضح فكرته، والمشكلة اللي بيحلّها، والوظائف المتاحة لكل مستخدم. الصفحة الرئيسية فيها كمان تفاصيل التسعير ومراحل الشغل، وطريقة التواصل، ونماذج من مشاريعي الشخصية.
 
-## Sections
+**التقنيات المستخدمة** · Next.js 16 App Router · React 19 · TypeScript · Tailwind CSS v4 · Motion
 
-- Hero
-- Skills
-- About
-- Services
-- Projects
-- Contact
+## المشاريع المعروضة
 
-## Getting started
+### نظام رعاية طلاب الكليات والمعاهد التكنولوجية
+
+نظام بيجمع المواد والمحاضرات والأبحاث في مكان واحد. الطالب يقدر يتابع دراسته ويرفع أبحاثه، والمدرس يقدر يدير المحاضرات ويتابع أبحاث الطلاب، والمدير يقدر يدير المستخدمين والمواد ويراجع الأبحاث والاستفسارات.
+
+| لوحة الطالب | إدارة المواد عند المدير |
+| --- | --- |
+| ![لوحة الطالب في نظام رعاية الطلاب](public/images/projects/project-1/student/student_dashboard.png) | ![إدارة المواد في لوحة المدير](public/images/projects/project-1/admin/manage-subjects.png) |
+
+### متجر أجهزة الطاقة النظيفة
+
+متجر لعرض وبيع أجهزة الطاقة النظيفة. العميل يقدر يبحث عن المنتجات، يضيفها للسلة، ويشوف حالة طلباته. المدير بيدير المنتجات ويتابع الطلبات ويحدّث حالتها من لوحة الإدارة.
+
+| تصفّح المنتجات | متابعة الطلبات عند المدير |
+| --- | --- |
+| ![صفحة منتجات متجر الطاقة النظيفة](public/images/projects/project-2/user-products.png) | ![إدارة طلبات المتجر](public/images/projects/project-2/order-management.png) |
+
+## تجربة الموقع
+
+- صفحة تفاصيل لكل مشروع فيها فيديو بمشغّل مخصص ومعرض صور قابل للتكبير والتنقّل.
+- واجهة عربية من اليمين لليسار، مع خط Tajawal مستضاف محليًا وتصميم يناسب الهاتف والكمبيوتر.
+- حاسبة لتوزيع تكلفة المشروع على الفريق، ورابط واتساب برسالة جاهزة للتعبئة.
+- قسم للأعمال الشخصية فيه لقطات من Exclusive Store وTaskFlow ورابط للبروفايل.
+
+## التشغيل محليًا
+
+يتطلب المشروع **Node.js 20.9 أو أحدث** وnpm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+افتح [الصفحة الرئيسية](http://localhost:3000). صفحة [كل المشاريع](http://localhost:3000/projects) بتوصل لصفحات التفاصيل.
 
-## Scripts
+### بناء نسخة الإنتاج
 
-- `npm run dev` — development server (Turbopack)
-- `npm run build` — production build
-- `npm start` — production server
-- `npm run lint` — lint
+```bash
+npm run build
+npm start
+```
+
+للنشر على Vercel، اربط مستودع GitHub بالمشروع واختر إعداد Next.js. ضمّن ملفات الصور والفيديو والخط المحلي في الكوميت عشان تكون متاحة أثناء البناء.
+
+## تعديل المحتوى
+
+| المطلوب تعديله | المكان |
+| --- | --- |
+| وصف المشاريع ومعارض الصور وروابط الفيديو | [src/data/projects.ts](src/data/projects.ts) |
+| رقم واتساب، الرسالة الجاهزة، ورابط البروفايل | [src/data/site.ts](src/data/site.ts) |
+| أسماء وصور ووصف المشاريع الشخصية | [src/app/components/PortfolioSection.tsx](src/app/components/PortfolioSection.tsx) |
+| صور مشاريع التخرج | [public/images/projects](public/images/projects) |
+| ملفات الفيديو | [public/videos](public/videos) |
+| خط Tajawal المحلي وترخيصه | [src/styles/fonts/tajawal](src/styles/fonts/tajawal) |
+
+ملفات `public` بتتخدم من جذر الموقع. مثلًا، مسار ملف `public/videos/student_system_video.mp4` داخل بيانات المشروع هو `/videos/student_system_video.mp4`.
+
+---
+
+**إبراهيم المسيري** · [البروفايل والأعمال الشخصية](https://frontend-portfolio-swart-one.vercel.app/)
