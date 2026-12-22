@@ -10,6 +10,7 @@ export const siteConfig = {
    */
   whatsappNumber: "201035854559",
   whatsappDisplay: "0103 585 4559",
+  portfolioUrl: "https://frontend-portfolio-swart-one.vercel.app/",
 } as const;
 
 export function whatsappLink(message?: string) {
@@ -18,5 +19,10 @@ export function whatsappLink(message?: string) {
   return `${base}?text=${encodeURIComponent(message)}`;
 }
 
-export const defaultWhatsappMessage =
-  "السلام عليكم، عايز أعمل مشروع تخرج. ممكن نتفق على الفكرة والتفاصيل؟";
+export const defaultWhatsappMessage = [
+  "السلام عليكم، عايز أعمل مشروع تخرج.",
+  "اسمي: ",
+  "كليتي / المعهد: ",
+  "فكرة المشروع: ",
+  "عدد أفراد الفريق: ",
+].join("\n\n");

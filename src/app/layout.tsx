@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Tajawal } from "next/font/google";
 import "../styles/index.css";
 import { Providers } from "./providers";
 import { Toaster } from "@/app/components/ui/sonner";
@@ -42,13 +41,6 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-const tajawal = Tajawal({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-tajawal",
-  display: "swap",
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -58,7 +50,6 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={tajawal.variable}
       suppressHydrationWarning
     >
       <body className="bg-[#f7f9fc] text-[#0f172a] antialiased">

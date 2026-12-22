@@ -2,20 +2,11 @@
 
 import { motion } from "motion/react";
 import {
-  CheckCircle2,
   MessageCircle,
   Phone,
   ShieldCheck,
 } from "lucide-react";
 import { defaultWhatsappMessage, siteConfig, whatsappLink } from "@/data/site";
-
-const messageTemplate = [
-  "السلام عليكم، عايز أعمل مشروع تخرج.",
-  "اسمي: ...",
-  "كليتي / المعهد: ...",
-  "فكرة المشروع: ...",
-  "عدد أفراد الفريق: ...",
-];
 
 export function ContactSection() {
   return (
@@ -79,17 +70,9 @@ export function ContactSection() {
               <p className="text-sm font-bold text-[#0f172a]">
                 جاهز تبعت الرسالة؟ استخدم النموذج ده:
               </p>
-              <div className="mt-4 space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-[#475569]">
-                {messageTemplate.map((line) => (
-                  <p key={line} className="flex items-start gap-2">
-                    <CheckCircle2
-                      size={15}
-                      className="mt-1.5 shrink-0 text-[#16a34a]"
-                    />
-                    {line}
-                  </p>
-                ))}
-              </div>
+              <p dir="rtl" className="mt-4 whitespace-pre-line rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-[#475569]">
+                {defaultWhatsappMessage}
+              </p>
               <p className="mt-4 text-xs leading-6 text-[#64748b]">
                 مش لازم تكون الرسالة بالشكل ده بالظبط. المهم توضح فكرتك وعدد
                 الفريق، والباقي نتفق عليه.

@@ -12,16 +12,10 @@ export type ProjectFeature = {
   description: string;
 };
 
-export type ProjectStep = {
-  title: string;
-  description: string;
-};
-
 export type GalleryItem = {
   src: string;
   alt: string;
   caption: string;
-  orientation?: "wide" | "tall";
 };
 
 export type Project = {
@@ -37,11 +31,9 @@ export type Project = {
   problem: string;
   solution: string;
   features: ProjectFeature[];
-  steps: ProjectStep[];
   roles: ProjectRole[];
   example: { title: string; text: string };
   suitableFor: string[];
-  whatYouGet: string[];
   gallery: GalleryItem[];
   video: {
     title: string;
@@ -55,15 +47,6 @@ export type Project = {
 };
 
 export const projectChaptersList: Chapter[] = projectChapters;
-
-const sharedWhatYouGet = [
-  "المشروع كامل وشغال",
-  "شرح كامل للمشروع وخطوات تشغيله",
-  "تقسيم المشروع وتقسيم الشرح",
-  "شرح طريقة تقديم المشروع والمناقشة",
-  "تعديلات واقتراحات لحد ما نخلص",
-  "تسليم المشروع كامل والمتابعة لحد المناقشة",
-];
 
 export const projects: Project[] = [
   {
@@ -116,31 +99,6 @@ export const projects: Project[] = [
         description: "كل مستخدم عنده صفحة إعدادات يعدّل منها بياناته الشخصية.",
       },
     ],
-    steps: [
-      {
-        title: "سجّل الدخول",
-        description: "كل دور بيدخل ببياناته: طالب، مدرس، أو مدير النظام.",
-      },
-      {
-        title: "الطالب يتابع دراسته",
-        description:
-          "يشوف مواده ومحاضراته، يرفع بحثه، ويتابع ردود الإدارة على أسئلته.",
-      },
-      {
-        title: "المدرس يتابع طلابه",
-        description:
-          "يرفع المحاضرات، يشوف الأبحاث، ويتابع الطلاب اللي تحت إشرافه.",
-      },
-      {
-        title: "المدير يدير الكلية",
-        description:
-          "يشوف كل المواد والطلاب والدكاترة والأبحاث والأسئلة والإشعارات.",
-      },
-      {
-        title: "كل دور يظبط بياناته",
-        description: "من صفحة الإعدادات، كل مستخدم بيعدّل بياناته الشخصية.",
-      },
-    ],
     roles: [
       {
         title: "الطالب",
@@ -186,7 +144,6 @@ export const projects: Project[] = [
       "طلاب الكليات والمعاهد التكنولوجية",
       "أي كلية أو معهد محتاج نظام لإدارة الطلاب والمواد",
     ],
-    whatYouGet: sharedWhatYouGet,
     gallery: [
       {
         src: "/images/projects/project-1/login.png",
@@ -194,33 +151,92 @@ export const projects: Project[] = [
         caption: "تسجيل الدخول",
       },
       {
-        src: "/images/projects/project-1/student_dashboard.png",
-        alt: "صفحة الطالب ومواده ومحاضراته",
-        caption: "صفحة الطالب",
+        src: "/images/projects/project-1/student/student_dashboard.png",
+        alt: "لوحة الطالب في نظام رعاية طلاب الكلية",
+        caption: "لوحة الطالب",
       },
       {
-        src: "/images/projects/project-1/admin_dashboard.png",
+        src: "/images/projects/project-1/student/research.png",
+        alt: "أبحاث الطالب في نظام رعاية طلاب الكلية",
+        caption: "أبحاث الطالب",
+      },
+      {
+        src: "/images/projects/project-1/student/questions.png",
+        alt: "استفسارات الطالب في نظام رعاية طلاب الكلية",
+        caption: "استفسارات الطالب",
+      },
+      {
+        src: "/images/projects/project-1/student/notification.png",
+        alt: "إشعارات الطالب في نظام رعاية طلاب الكلية",
+        caption: "إشعارات الطالب",
+      },
+      {
+        src: "/images/projects/project-1/student/rate.png",
+        alt: "التقييمات للطالب في نظام رعاية طلاب الكلية",
+        caption: "التقييمات للطالب",
+      },
+      {
+        src: "/images/projects/project-1/admin/admin_dashboard.png",
         alt: "لوحة المدير في نظام رعاية طلاب الكلية",
         caption: "لوحة المدير",
       },
       {
-        src: "/images/projects/project-1/teacher_dashboard.png",
-        alt: "صفحة المدرس ورفع المحاضرات ومتابعة الأبحاث",
-        caption: "صفحة المدرس",
+        src: "/images/projects/project-1/admin/manage-users.png",
+        alt: "إدارة المستخدمين في نظام رعاية طلاب الكلية",
+        caption: "إدارة المستخدمين",
       },
       {
-        src: "/images/projects/project-1/login-mobile.png",
-        alt: "نسخة الموبايل من صفحة الطالب",
-        caption: "نسخة الموبايل",
-        orientation: "tall",
+        src: "/images/projects/project-1/admin/manage-subjects.png",
+        alt: "إدارة المواد الدراسية في نظام رعاية طلاب الكلية",
+        caption: "إدارة المواد الدراسية",
+      },
+      {
+        src: "/images/projects/project-1/admin/all-research.png",
+        alt: "عرض جميع الأبحاث في نظام رعاية طلاب الكلية",
+        caption: "عرض جميع الأبحاث",
+      },
+      {
+        src: "/images/projects/project-1/admin/questions.png",
+        alt: "متابعة استفسارات الطلاب في نظام رعاية طلاب الكلية",
+        caption: "متابعة استفسارات الطلاب",
+      },
+      {
+        src: "/images/projects/project-1/admin/rate.png",
+        alt: "التقييمات للمدير في نظام رعاية طلاب الكلية",
+        caption: "التقييمات للمدير",
+      },
+      {
+        src: "/images/projects/project-1/teacher/teacher_dashboard.png",
+        alt: "لوحة المدرس في نظام رعاية طلاب الكلية",
+        caption: "لوحة المدرس",
+      },
+      {
+        src: "/images/projects/project-1/teacher/manage-lectures.png",
+        alt: "إدارة المحاضرات في نظام رعاية طلاب الكلية",
+        caption: "إدارة المحاضرات",
+      },
+      {
+        src: "/images/projects/project-1/teacher/student-list.png",
+        alt: "قائمة الطلاب في نظام رعاية طلاب الكلية",
+        caption: "قائمة الطلاب",
+      },
+      {
+        src: "/images/projects/project-1/teacher/student-research.png",
+        alt: "مراجعة أبحاث الطلاب في نظام رعاية طلاب الكلية",
+        caption: "مراجعة أبحاث الطلاب",
+      },
+      {
+        src: "/images/projects/project-1/teacher/rate.png",
+        alt: "التقييمات للمدرس في نظام رعاية طلاب الكلية",
+        caption: "التقييمات للمدرس",
       },
     ],
     video: {
       title: "فيديو تجربة النظام",
       description:
         "فيديو قصير يوضح تجربة الطالب والمدرس والمدير، وكل دور بيشوف إيه في النظام.",
-      poster: "/images/projects/project-1/video-poster.svg",
-      url: null,
+      poster: "/images/projects/project-1/login.png",
+      url: "/videos/student_system_video.mp4",
     },
     demoUrl: null,
     whatsappMessage:
@@ -233,7 +249,7 @@ export const projects: Project[] = [
     shortTitle: "متجر الطاقة النظيفة",
     category: "متجر إلكتروني",
     tagline: "متجر إلكتروني بسيط لعرض وبيع أجهزة الطاقة النظيفة.",
-    idea: "الفكرة إن العميل يفتح المتجر من الكمبيوتر، يشوف أجهزة الطاقة النظيفة بصورها وأسعارها، يبحث عن اللي محتاجه، يضيفه للسلة، ويكمّل الشراء في خطوات بسيطة. وفي نفس الوقت المدير عنده صفحة خاصة يضيف منها المنتجات ويعدّلها ويمسحها، فالمتجر يفضل محدّث من غير ما يحتاج مبرمج.",
+    idea: "الفكرة إن العميل يفتح المتجر من الكمبيوتر، يشوف أجهزة الطاقة النظيفة بصورها وأسعارها، يبحث عن اللي محتاجه، يضيفه للسلة، ويكمّل الشراء في خطوات بسيطة. بعد الشراء، يقدر يشوف طلباته من حسابه ويتابع حالة كل طلب. وفي نفس الوقت المدير عنده صفحة خاصة يضيف منها المنتجات ويعدّلها ويمسحها، فالمتجر يفضل محدّث من غير ما يحتاج مبرمج. المدير كمان يقدر يتابع طلبات العملاء ويحدّث حالة كل طلب، والحالة الجديدة بتظهر للعميل في صفحة طلباته.",
     summary:
       "متجر إلكتروني بيعرض أجهزة الطاقة النظيفة، ويسمح للعميل يبحث ويضيف للسلة ويشتري، وللمدير يدير المنتجات من صفحة خاصة.",
     accent: "emerald",
@@ -277,30 +293,6 @@ export const projects: Project[] = [
           "صفحة دخول بسيطة للعميل وللمدير، وكل واحد بيشوف الصفحات اللي تخصه.",
       },
     ],
-    steps: [
-      {
-        title: "افتح المتجر",
-        description: "هتلاقي صفحة المنتجات مرتبة، وكل جهاز بصورته وسعره.",
-      },
-      {
-        title: "ابحث عن اللي محتاجه",
-        description:
-          "اكتب اسم الجهاز في مربع البحث، واختار من النتائج اللي ظهرت.",
-      },
-      {
-        title: "أضفه للسلة",
-        description: "دوس على زر الإضافة، وروح لعربة التسوق عشان تراجع طلبك.",
-      },
-      {
-        title: "ظبط الكمية",
-        description: "زوّد أو قلّل عدد أي منتج، أو امسح اللي مش محتاجه.",
-      },
-      {
-        title: "أكمل الشراء",
-        description:
-          "راجع طلبك، وكمّل الشراء. والمدير من صفحته بيضيف المنتجات الجديدة.",
-      },
-    ],
     roles: [
       {
         title: "العميل",
@@ -335,7 +327,6 @@ export const projects: Project[] = [
       "طلاب إدارة الأعمال والتجارة",
       "أي كلية عايزة مشروع تخرج لمتجر إلكتروني بسيط",
     ],
-    whatYouGet: sharedWhatYouGet,
     gallery: [
       {
         src: "/images/projects/project-2/login.png",
@@ -362,19 +353,13 @@ export const projects: Project[] = [
         alt: "صفحة المدير لإدارة الاوردرات",
         caption: "إدارة الاوردرات للمدير",
       },
-      {
-        src: "/images/projects/project-2/mobile.png",
-        alt: "نسخة الموبايل من صفحة المنتجات",
-        caption: "نسخة الموبايل",
-        orientation: "tall",
-      },
     ],
     video: {
       title: "فيديو تجربة المتجر",
       description:
         "فيديو قصير يوضح تجربة العميل من البحث لحد الشراء، وتجربة المدير في إضافة المنتجات.",
-      poster: "/images/projects/project-2/video-poster.svg",
-      url: null,
+      poster: "/images/projects/project-2/user-products.png",
+      url: "/videos/clean_energy_store_vidoe.mp4",
     },
     demoUrl: null,
     whatsappMessage:

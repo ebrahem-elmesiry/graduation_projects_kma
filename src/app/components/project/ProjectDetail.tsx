@@ -2,23 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
   BookOpenCheck,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   GraduationCap,
   Lightbulb,
+  Maximize,
   MessageCircle,
+  Pause,
   Play,
   Settings,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Target,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { SectionHeading } from "@/app/components/SectionHeading";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/app/components/ui/dialog";
 import { formatEGP, PROJECT_TOTAL } from "@/lib/graduationPricing";
 import { defaultWhatsappMessage, whatsappLink } from "@/data/site";
 import type { Project, ProjectRole } from "@/data/projects";
@@ -30,6 +38,12 @@ const roleIcons: Record<ProjectRole["icon"], typeof ShoppingBag> = {
   teacher: BookOpenCheck,
   admin: ShieldCheck,
 };
+
+function formatVideoTime(seconds: number) {
+  const total = Math.floor(seconds);
+  const minutes = Math.floor(total / 60);
+  return `${minutes}:${String(total % 60).padStart(2, "0")}`;
+}
 
 const accentStyles = {
   emerald: {
@@ -50,6 +64,53 @@ export function ProjectDetail({
   related: Project;
 }) {
   const styles = accentStyles[project.accent];
+  const [showVideo, setShowVideo] = useState(false);
+  const [isVideoPaused, setIsVideoPaused] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoFrameRef = useRef<HTMLDivElement>(null);
+  const controlsTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [showControls, setShowControls] = useState(false);
+  const [videoTime, setVideoTime] = useState(0);
+  const [videoDuration, setVideoDuration] = useState(0);
+  const [videoMuted, setVideoMuted] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const activeImage = project.gallery[activeImageIndex];
+  const imageCount = project.gallery.length;
+
+  useEffect(() => {
+    return () => clearTimeout(controlsTimeout.current);
+  }, []);
+
+  function revealVideoControls() {
+    setShowControls(true);
+    clearTimeout(controlsTimeout.current);
+    controlsTimeout.current = setTimeout(() => setShowControls(false), 3000);
+  }
+
+  async function toggleVideoFullscreen() {
+    const frame = videoFrameRef.current;
+    if (!frame) return;
+
+    try {
+      if (document.fullscreenElement === frame) {
+        await document.exitFullscreen();
+      } else {
+        await frame.requestFullscreen();
+      }
+    } catch {
+      // Safari on iPhone provides fullscreen through the video element.
+      const video = videoRef.current as
+        | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+        | null;
+      video?.webkitEnterFullscreen?.();
+    }
+  }
+
+  function moveGallery(delta: number) {
+    setActiveImageIndex((index) =>
+      Math.max(0, Math.min(index + delta, imageCount - 1)),
+    );
+  }
 
   return (
     <div className="pb-4 pt-24">
@@ -112,15 +173,6 @@ export function ProjectDetail({
                   <ArrowLeft size={18} />
                 </Link>
               </div>
-
-              <p className="mt-5 flex items-start gap-2 text-xs leading-6 text-[#64748b]">
-                <CheckCircle2
-                  size={15}
-                  className="mt-0.5 shrink-0 text-[#16a34a]"
-                />
-                الصور والفيديو المعروضين حاليًا مؤقتين، وسيتم استبدالهم بأصول
-                حقيقية من المشروع.
-              </p>
             </motion.div>
 
             <motion.div
@@ -163,60 +215,157 @@ export function ProjectDetail({
             transition={{ duration: 0.55 }}
             className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
           >
-            <div className="relative aspect-video bg-[#0b1220]">
-              {project.video.url ? (
+            <div
+              ref={videoFrameRef}
+              className="relative aspect-video min-h-64 bg-[#0b1220] sm:min-h-0"
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse") revealVideoControls();
+              }}
+              onPointerDown={revealVideoControls}
+            >
+              {project.video.url && showVideo ? (
                 <video
-                  controls
-                  preload="none"
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
                   poster={project.video.poster}
-                  className="h-full w-full object-cover"
-                >
-                  <source src={project.video.url} />
-                </video>
+                  src={project.video.url}
+                  onPlay={() => {
+                    setIsVideoPaused(false);
+                    revealVideoControls();
+                  }}
+                  onPause={() => setIsVideoPaused(true)}
+                  onEnded={() => setIsVideoPaused(true)}
+                  onDurationChange={(event) => {
+                    const duration = event.currentTarget.duration;
+                    setVideoDuration(Number.isFinite(duration) ? duration : 0);
+                  }}
+                  onTimeUpdate={(event) => setVideoTime(event.currentTarget.currentTime)}
+                  onVolumeChange={(event) => setVideoMuted(event.currentTarget.muted)}
+                  className="absolute inset-0 h-full w-full object-contain"
+                />
               ) : (
                 <>
                   <Image
                     src={project.video.poster}
-                    alt={`غلاف ${project.video.title}`}
+                    alt={project.video.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 900px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08111d]/85 via-[#08111d]/20 to-[#08111d]/20" />
-                  <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-[#0b1220]/80 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
-                    الفيديو قيد التجهيز
-                  </span>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex flex-col items-center gap-3 text-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur">
-                        <Play size={26} className="mr-1 fill-white" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08111d]/90 via-[#08111d]/25 to-[#08111d]/20" />
+                  {project.video.url ? (
+                    <button
+                      type="button"
+                      aria-label={`تشغيل ${project.video.title}`}
+                      onClick={() => setShowVideo(true)}
+                      className="absolute inset-0 grid cursor-pointer place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                    >
+                      <span className="grid size-11 place-items-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur sm:size-16">
+                        <Play size={24} className="ml-0.5 fill-current" aria-hidden="true" />
                       </span>
-                      <span className="rounded-full bg-[#0b1220]/80 px-4 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur">
-                        الفيديو هيتضاف قريبًا
+                    </button>
+                  ) : (
+                    <>
+                      <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-[#0b1220]/80 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                        الفيديو قيد التجهيز
                       </span>
-                    </span>
-                  </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                    <p className="text-lg font-bold text-white sm:text-xl">
-                      {project.video.title}
-                    </p>
-                    <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-200">
-                      {project.video.description}
-                    </p>
-                  </div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex flex-col items-center gap-3 text-center">
+                          <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-[#0b1220]/70 text-white backdrop-blur">
+                            <Play size={26} className="mr-1 fill-white" />
+                          </span>
+                          <span className="rounded-full bg-[#0b1220]/80 px-4 py-1.5 text-xs font-semibold text-slate-100 backdrop-blur">
+                            الفيديو هيتضاف قريبًا
+                          </span>
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
+              {(!showVideo || isVideoPaused) && (
+                <div
+                  className={`pointer-events-none absolute inset-x-0 p-3 text-right sm:p-6 ${
+                    showVideo
+                      ? "bottom-16 bg-gradient-to-t from-[#08111d]/85 to-transparent"
+                      : "bottom-0"
+                  }`}
+                >
+                  <p className="text-base font-bold text-white sm:text-xl">
+                    {project.video.title}
+                  </p>
+                  <p className="mt-1 max-w-2xl text-xs leading-4 text-slate-200 sm:text-sm sm:leading-6">
+                    {project.video.description}
+                  </p>
+                </div>
+              )}
+              {showVideo && (
+                <div
+                  dir="ltr"
+                  className={`absolute inset-x-2 bottom-2 flex items-center gap-1 rounded-2xl border border-white/15 bg-slate-950/85 p-1.5 text-white backdrop-blur transition-opacity has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:inset-x-4 sm:bottom-4 sm:gap-3 ${
+                    showControls || isVideoPaused
+                      ? "opacity-100"
+                      : "pointer-events-none opacity-0"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-label={isVideoPaused ? "تشغيل الفيديو" : "إيقاف مؤقت"}
+                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-blue-600 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    onClick={() => {
+                      const video = videoRef.current;
+                      if (!video) return;
+                      if (video.paused) {
+                        void video.play().catch(() => setIsVideoPaused(video.paused));
+                      } else {
+                        video.pause();
+                      }
+                    }}
+                  >
+                    {isVideoPaused ? <Play size={18} /> : <Pause size={18} />}
+                  </button>
+                  <input
+                    type="range"
+                    aria-label="موضع التشغيل"
+                    min={0}
+                    max={videoDuration || 1}
+                    step={0.1}
+                    value={Math.min(videoTime, videoDuration)}
+                    disabled={videoDuration === 0}
+                    className="h-10 min-w-0 flex-1 cursor-pointer accent-blue-500 disabled:cursor-default"
+                    onChange={(event) => {
+                      const time = event.currentTarget.valueAsNumber;
+                      if (videoRef.current) videoRef.current.currentTime = time;
+                      setVideoTime(time);
+                      revealVideoControls();
+                    }}
+                  />
+                  <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-slate-100">
+                    {formatVideoTime(videoTime)} / {formatVideoTime(videoDuration)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={videoMuted ? "تشغيل الصوت" : "كتم الصوت"}
+                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    onClick={() => {
+                      const video = videoRef.current;
+                      if (video) video.muted = !video.muted;
+                    }}
+                  >
+                    {videoMuted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="تبديل ملء الشاشة"
+                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    onClick={toggleVideoFullscreen}
+                  >
+                    <Maximize size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
-            {project.video.url ? (
-              <div className="border-t border-slate-200 p-5 sm:p-6">
-                <p className="text-lg font-bold text-[#0f172a] sm:text-xl">
-                  {project.video.title}
-                </p>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-[#5b6b80]">
-                  {project.video.description}
-                </p>
-              </div>
-            ) : null}
           </motion.div>
 
           <div className="mt-10">
@@ -227,28 +376,86 @@ export function ProjectDetail({
             <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
               {project.gallery.map((item, idx) => (
                 <figure
-                  key={idx}
-                  className={`shrink-0 snap-start ${
-                    item.orientation === "tall"
-                      ? "w-[190px] sm:w-[230px]"
-                      : "w-[300px] sm:w-[400px]"
-                  }`}
+                  key={item.src}
+                  className="w-[300px] shrink-0 snap-start sm:w-[400px]"
                 >
-                  <div
-                    className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-[#0b1220] ${
-                      item.orientation === "tall"
-                        ? "aspect-[9/16]"
-                        : "aspect-video"
-                    }`}
-                  >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      sizes="(max-width: 640px) 300px, 400px"
-                      className="object-cover"
-                    />
-                  </div>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => setActiveImageIndex(idx)}
+                        aria-label={`تكبير صورة ${item.caption}`}
+                        className="block w-full cursor-zoom-in rounded-2xl focus-visible:outline-2 focus-visible:outline-blue-600"
+                      >
+                        {project.slug === "college-student-care" ? (
+                          <img
+                            src={item.src}
+                            alt={item.alt}
+                            loading="lazy"
+                            decoding="async"
+                            className="block h-auto w-full rounded-2xl border border-slate-200"
+                          />
+                        ) : (
+                          <div className="relative aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-[#0b1220]">
+                            <Image
+                              src={item.src}
+                              alt={item.alt}
+                              fill
+                              sizes="(max-width: 640px) 300px, 400px"
+                              className="object-cover"
+                            />
+                          </div>
+                        )}
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent
+                      dir="rtl"
+                      aria-describedby={undefined}
+                      className="justify-items-center gap-3 bg-white p-3 pt-16 sm:max-w-[calc(100%-3rem)] [&>button]:grid [&>button]:size-11 [&>button]:cursor-pointer [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-slate-950 [&>button]:text-white [&>button]:opacity-100 [&>button_svg]:size-6"
+                    >
+                      {activeImage && (
+                        <>
+                          <div className="flex w-full items-center gap-2 sm:gap-4">
+                            {imageCount > 1 && (
+                              <button
+                                type="button"
+                                aria-label="الصورة السابقة"
+                                disabled={activeImageIndex === 0}
+                                onClick={() => moveGallery(-1)}
+                                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35"
+                              >
+                                <ChevronRight size={22} aria-hidden="true" />
+                              </button>
+                            )}
+                            <div className="flex min-w-0 flex-1 justify-center">
+                              <img
+                                src={activeImage.src}
+                                alt={activeImage.alt}
+                                className="block h-auto max-h-[calc(100dvh-10rem)] w-auto max-w-full object-contain"
+                              />
+                            </div>
+                            {imageCount > 1 && (
+                              <button
+                                type="button"
+                                aria-label="الصورة التالية"
+                                disabled={activeImageIndex === imageCount - 1}
+                                onClick={() => moveGallery(1)}
+                                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-900 text-white enabled:hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:opacity-35"
+                              >
+                                <ChevronLeft size={22} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                          <DialogTitle
+                            aria-live="polite"
+                            className="text-center text-base font-bold text-slate-950"
+                          >
+                            {activeImage.caption}
+                          </DialogTitle>
+                        </>
+                      )}
+                    </DialogContent>
+                  </Dialog>
                   <figcaption className="mt-2 text-sm font-medium text-[#475569]">
                     {item.caption}
                   </figcaption>
@@ -323,44 +530,6 @@ export function ProjectDetail({
         </div>
       </section>
 
-      <section className="py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHeading
-            eyebrow="خطوات الاستخدام"
-            title={
-              <>
-                من أول خطوة… <span className="text-[#2563eb]">لآخر خطوة</span>
-              </>
-            }
-            description="رحلة بسيطة جدًا، تقدر تفهمها من غير أي خبرة سابقة."
-          />
-
-          <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {project.steps.map((step, index) => (
-              <motion.div
-                key={step.title}
-                initial={{ y: 22, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563eb] text-sm font-extrabold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-sm font-bold text-[#0f172a]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-7 text-[#5b6b80]">
-                  {step.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
       <section className="border-y border-slate-200 bg-[#eef2f9] py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading
@@ -415,38 +584,6 @@ export function ProjectDetail({
               );
             })}
           </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <motion.div
-            initial={{ y: 24, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
-            className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-          >
-            <h3 className="flex items-center gap-2 text-lg font-bold text-[#0f172a]">
-              <CheckCircle2 size={19} className="text-[#16a34a]" />
-              هتاخد إيه؟
-            </h3>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {project.whatYouGet.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2 text-sm leading-6 text-[#475569]"
-                >
-                  <Check
-                    size={15}
-                    strokeWidth={3}
-                    className="mt-1 shrink-0 text-[#16a34a]"
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
         </div>
       </section>
 

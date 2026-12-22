@@ -93,7 +93,7 @@ export function HeroSection() {
           >
             <div className="relative aspect-[16/10]">
               <Image
-                src="/images/projects/project-2/login.png"
+                src="/images/projects/project-1/login.png"
                 alt="عرض توضيحي لنظام إدارة طلاب الكلية"
                 fill
                 priority
@@ -118,7 +118,7 @@ export function HeroSection() {
           >
             <div className="relative aspect-[16/10]">
               <Image
-                src="/images/projects/project-1/login.png"
+                src="/images/projects/project-2/login.png"
                 alt="عرض توضيحي لمتجر أجهزة الطاقة النظيفة"
                 fill
                 sizes="(max-width: 1024px) 60vw, 30vw"

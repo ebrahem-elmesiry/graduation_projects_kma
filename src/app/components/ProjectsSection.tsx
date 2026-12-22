@@ -109,11 +109,6 @@ export function ProjectsSection({
             );
           })}
         </div>
-
-        <p className="mt-6 text-center text-xs leading-6 text-[#7c8aa0]">
-          * الصور والفيديوهات المعروضة حاليًا مؤقتة، وسيتم استبدالها بصور وفيديو
-          حقيقية من المشروعين.
-        </p>
       </div>
     </section>
   );
