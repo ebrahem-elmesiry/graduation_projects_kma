@@ -94,15 +94,25 @@ export function ProjectDetail({
     try {
       if (document.fullscreenElement === frame) {
         await document.exitFullscreen();
-      } else {
-        await frame.requestFullscreen();
+        return;
       }
+      await frame.requestFullscreen();
     } catch {
       // Safari on iPhone provides fullscreen through the video element.
       const video = videoRef.current as
         | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
         | null;
       video?.webkitEnterFullscreen?.();
+      return;
+    }
+
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      const orientation = window.screen.orientation as
+        | (ScreenOrientation & { lock?: (mode: "landscape") => Promise<void> })
+        | undefined;
+
+      // Keep fullscreen active when the browser declines rotation.
+      await orientation?.lock?.("landscape").catch(() => {});
     }
   }
 
